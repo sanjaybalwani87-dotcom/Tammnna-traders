@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tammanna Traders - Billing, Stock & Udhar</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --danger: #dc2626;
+      --success: #059669;
+      --warning: #d97706;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 70px; }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    header small { display: block; font-size: 11px; opacity: 0.9; font-weight: normal; }
+    .btn-save-top {
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    nav {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 58px;
+      z-index: 90;
+    }
+    nav button {
+      flex: 1;
+      padding: 12px 6px;
+      border: none;
+      background: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    nav button.active { color: var(--primary); border-bottom-color: var(--primary); background: #eff6ff; }
+    .container { max-width: 720px; margin: 12px auto; padding: 0 12px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    h2 { margin: 0 0 10px; font-size: 16px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    .btn {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #d1d5db; color: var(--text); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; width: auto; margin-top: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 4px; text-align: left; }
+    th { font-size: 12px; color: var(--muted); }
+    .text-right { text-align: right; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-low { background: #fee2e2; color: var(--danger); }
+    .badge-ok { background: #d1fae5; color: var(--success); }
+    .badge-due { background: #fef3c7; color: #b45309; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .summary-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .summary-box span { display: block; font-size: 11px; color: var(--muted); }
+    .summary-box strong { font-size: 16px; color: var(--primary); }
+    .bill-total { font-size: 18px; font-weight: 700; text-align: right; margin-top: 8px; color: var(--primary-dark); }
+    .list-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+    }
+
+    /* A5 (Half A4) Regular Bill Print Styles */
+    #printArea { display: none; }
+    @page {
+      size: A5 portrait;
+      margin: 8mm;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        font-size: 13px;
+        color: #000;
+        font-family: Arial, sans-serif;
+      }
+      .inv-box {
+        border: 1.5px solid #000;
+        padding: 12px;
+        min-height: 185mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .inv-header {
+        text-align: center;
+        border-bottom: 1.5px solid #000;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+      }
+      .inv-header h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; }
+      .inv-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        margin-bottom: 10px;
+        line-height: 1.5;
+      }
+      .inv-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 6px;
+      }
+      .inv-table th, .inv-table td {
+        border: 1px solid #000;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .inv-table th { background: #f3f4f6; text-align: left; }
+      .inv-totals {
+        margin-top: 12px;
+        margin-left: auto;
+        width: 55%;
+        border: 1px solid #000;
+        padding: 8px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .inv-totals div { display: flex; justify-content: space-between; }
+      .inv-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 24px;
+        padding-top: 8px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Tammanna Traders</h1>
+    <small>Wholesale: Savarni & Mop</small>
+  </div>
+  <button class="btn-save-top" onclick="downloadBackup()">Save Data</button>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('billing', this)">Billing</button>
+  <button onclick="showTab('stock', this)">Stock</button>
+  <button onclick="showTab('udhar', this)">Udhar</button>
+  <button onclick="showTab('data', this)">Data / Backup</button>
+</nav>
+
+<div class="container">
+  <!-- Summary -->
+  <div class="summary-grid">
+    <div class="summary-box">
+      <span>Aaj Ki Sale</span>
+      <strong id="sumToday">₹0</strong>
+    </div>
+    <div class="summary-box">
+      <span>Total Udhar</span>
+      <strong id="sumUdhar" style="color:var(--danger);">₹0</strong>
+    </div>
+    <div class="summary-box">
+      <span>Stock Items</span>
+      <strong id="sumItems" style="color:var(--success);">0</strong>
+    </div>
+  </div>
+
+  <!-- BILLING TAB -->
+  <div id="billing" class="section active">
+    <div class="card">
+      <h2>Naya Bill Banayein</h2>
+      <div class="row">
+        <div>
+          <label>Party / Dukan Ka Naam</label>
+          <input type="text" id="billParty" placeholder="Jaise: Patel Kirana" list="partyList" />
+          <datalist id="partyList"></datalist>
+        </div>
+        <div>
+          <label>Mobile Number</label>
+          <input type="tel" id="billPhone" placeholder="10 digit number" />
+        </div>
+      </div>
+
+      <label>Bill Date</label>
+      <input type="date" id="billDate" />
+
+      <div style="background:#f9fafb; padding:10px; border-radius:8px; margin-top:10px; border:1px solid var(--border);">
+        <label style="margin-top:0;">Item Select Karein</label>
+        <select id="billItemSelect" onchange="fillItemRate()">
+          <option value="">-- Item chunein --</option>
+        </select>
+        <div class="row">
+          <div>
+            <label>Qty (Pcs/Bundle)</label>
+            <input type="number" id="billQty" value="1" min="1" />
+          </div>
+          <div>
+            <label>Rate (₹)</label>
+            <input type="number" id="billRate" placeholder="0" min="0" />
+          </div>
+        </div>
+        <button class="btn btn-outline" onclick="addCartItem()">+ Bill Mein Item Jodein</button>
+      </div>
+
+      <table id="cartTable">
+        <thead>
+          <tr><th>Item</th><th class="text-right">Qty</th><th class="text-right">Rate</th><th class="text-right">Total</th><th></th></tr>
+        </thead>
+        <tbody id="cartBody"></tbody>
+      </table>
+
+      <div class="bill-total">Total: ₹<span id="cartTotal">0</span></div>
+
+      <div class="row">
+        <div>
+          <label>Abhi Mila (Jama ₹)</label>
+          <input type="number" id="billPaid" placeholder="0 = Pura Udhar" oninput="updateDuePreview()" />
+        </div>
+        <div>
+          <label>Payment Mode</label>
+          <select id="billMode">
+            <option value="Cash">Cash</option>
+            <option value="Online/UPI">Online / UPI</option>
+            <option value="Udhar">Udhar</option>
+          </select>
+        </div>
+      </div>
+      <div style="text-align:right; font-size:13px; margin-top:6px; color:var(--danger); font-weight:600;">
+        Baki (Udhar): ₹<span id="billDuePreview">0</span>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveBill()">Bill Save Karein</button>
+    </div>
+
+    <div class="card">
+      <h2>Pichle Bills</h2>
+      <div id="billsList"></div>
+    </div>
+  </div>
+
+  <!-- STOCK TAB -->
+  <div id="stock" class="section">
+    <div class="card">
+      <h2 id="stockFormTitle">Naya Stock Item Jodein</h2>
+      <input type="hidden" id="editStockId" />
+      <label>Item Ka Naam (Jaise: Phool Savarni, Wet Mop)</label>
+      <input type="text" id="stockName" placeholder="Item ka naam" />
+      <div class="row">
+        <div>
+          <label>Quantity (Stock)</label>
+          <input type="number" id="stockQty" placeholder="0" min="0" />
+        </div>
+        <div>
+          <label>Wholesale Rate (₹)</label>
+          <input type="number" id="stockRate" placeholder="0" min="0" />
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-success" onclick="saveStockItem()">Stock Save Karein</button>
+        <button class="btn btn-outline" onclick="resetStockForm()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Stock List</h2>
+      <input type="text" id="stockSearch" placeholder="Item search karein..." oninput="renderStock()" style="margin-bottom:8px;" />
+      <div id="stockList"></div>
+    </div>
+  </div>
+
+  <!-- UDHAR TAB -->
+  <div id="udhar" class="section">
+    <div class="card">
+      <h2>Direct Udhar / Jama Entry</h2>
+      <div class="row">
+        <div>
+          <label>Party Ka Naam</label>
+          <input type="text" id="khataParty" placeholder="Party name" list="partyList" />
+        </div>
+        <div>
+          <label>Mobile</label>
+          <input type="tel" id="khataPhone" placeholder="Optional" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Amount (₹)</label>
+          <input type="number" id="khataAmount" placeholder="0" min="1" />
+        </div>
+        <div>
+          <label>Entry Type</label>
+          <select id="khataType">
+            <option value="jama">Jama (Paisa Mila)</option>
+            <option value="udhar">Udhar (Baki Likhein)</option>
+          </select>
+        </div>
+      </div>
+      <label>Note / Details</label>
+      <input type="text" id="khataNote" placeholder="Jaise: Purana baki / Cash mila" />
+      <button class="btn btn-primary" onclick="saveKhataEntry()">Entry Save Karein</button>
+    </div>
+
+    <div class="card">
+      <h2>Party Udhar List</h2>
+      <div id="udharList"></div>
+    </div>
+  </div>
+
+  <!-- DATA BACKUP TAB -->
+  <div id="data" class="section">
+    <div class="card">
+      <h2>Save Data (Backup & Restore)</h2>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">
+        Har roz kaam khatam hone par <strong>Download Backup</strong> dabayein. Isse ek file aapke phone mein save ho jayegi. Agar kabhi app delete ho jaye ya phone change ho, toh <strong>Restore Backup</strong> se woh file upload karke pura data wapas la sakte hain.
+      </p>
+      <button class="btn btn-success" onclick="downloadBackup()">⬇ Download Backup (.json File)</button>
+
+      <label style="margin-top:16px;">Backup File Wapas Dalein (Restore):</label>
+      <input type="file" id="restoreFile" accept=".json" onchange="restoreBackup(event)" />
+
+      <div style="margin-top:14px; font-size:12px; color:var(--muted);">
+        Last Backup: <strong id="lastBackupText">Abhi tak nahi</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Reset Option</h2>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">Dhyan rakhein: Niche wala button dabane se pura data delete ho jayega. Pehle Backup zaroor le lein.</p>
+      <button class="btn btn-danger" onclick="clearAllData()">Sara Data Delete Karein</button>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'tammanna_traders_data_v1';
+
+  const defaultData = {
+    stock: [
+      { id: 1, name: 'Phool Savarni (Heavy)', qty: 50, rate: 65 },
+      { id: 2, name: 'Wet Mop (Steel Rod)', qty: 30, rate: 140 },
+      { id: 3, name: 'Mop Refill (Cotton)', qty: 40, rate: 45 }
+    ],
+    bills: [],
+    khata: [],
+    lastBackup: null
+  };
+
+  let data = loadData();
+  let cart = [];
+
+  function loadData() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultData));
+  }
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    renderAll();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2200);
+  }
+
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function todayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  // STOCK
+  function saveStockItem() {
+    const name = document.getElementById('stockName').value.trim();
+    const qty = Number(document.getElementById('stockQty').value);
+    const rate = Number(document.getElementById('stockRate').value);
+    const editId = document.getElementById('editStockId').value;
+
+    if (!name || isNaN(qty) || isNaN(rate)) {
+      showToast('Item naam, qty aur rate sahi daalein');
+      return;
+    }
+
+    if (editId) {
+      const item = data.stock.find(i => i.id == editId);
+      if (item) {
+        item.name = name;
+        item.qty = qty;
+        item.rate = rate;
+      }
+      showToast('Stock update ho gaya');
+    } else {
+      data.stock.push({ id: Date.now(), name, qty, rate });
+      showToast('Naya item add ho gaya');
+    }
+    resetStockForm();
+    persist();
+  }
+
+  function editStock(id) {
+    const item = data.stock.find(i => i.id == id);
+    if (!item) return;
+    document.getElementById('editStockId').value = item.id;
+    document.getElementById('stockName').value = item.name;
+    document.getElementById('stockQty').value = item.qty;
+    document.getElementById('stockRate').value = item.rate;
+    document.getElementById('stockFormTitle').textContent = 'Stock Item Update Karein';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteStock(id) {
+    if (!confirm('Kya yeh item stock se delete karna hai?')) return;
+    data.stock = data.stock.filter(i => i.id != id);
+    persist();
+    showToast('Item delete ho gaya');
+  }
+
+  function resetStockForm() {
+    document.getElementById('editStockId').value = '';
+    document.getElementById('stockName').value = '';
+    document.getElementById('stockQty').value = '';
+    document.getElementById('stockRate').value = '';
+    document.getElementById('stockFormTitle').textContent = 'Naya Stock Item Jodein';
+  }
+
+  function renderStock() {
+    const q = (document.getElementById('stockSearch').value || '').toLowerCase();
+    const list = document.getElementById('stockList');
+    const select = document.getElementById('billItemSelect');
+
+    const filtered = data.stock.filter(i => i.name.toLowerCase().includes(q));
+    list.innerHTML = filtered.length ? filtered.map(i => `
+      <div class="list-item">
+        <div>
+          <strong>${escapeHtml(i.name)}</strong><br/>
+          <small style="color:var(--muted);">Rate: ₹${i.rate} | Qty: ${i.qty}</small>
+          ${i.qty <= 5 ? '<span class="badge badge-low">Low Stock</span>' : '<span class="badge badge-ok">OK</span>'}
+        </div>
+        <div class="actions">
+          <button class="btn btn-outline btn-sm" onclick="editStock(${i.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStock(${i.id})">Del</button>
+        </div>
+      </div>
+    `).join('') : '<p style="color:var(--muted); font-size:13px;">Koi item nahi mila.</p>';
+
+    select.innerHTML = '<option value="">-- Item chunein --</option>' +
+      data.stock.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (Qty: ${i.qty}) - ₹${i.rate}</option>`).join('');
+  }
+
+  // BILLING
+  function fillItemRate() {
+    const id = document.getElementById('billItemSelect').value;
+    const item = data.stock.find(i => i.id == id);
+    if (item) document.getElementById('billRate').value = item.rate;
+  }
+
+  function addCartItem() {
+    const id = document.getElementById('billItemSelect').value;
+    const item = data.stock.find(i => i.id == id);
+    const qty = Number(document.getElementById('billQty').value);
+    const rate = Number(document.getElementById('billRate').value);
+
+    if (!item || qty <= 0 || rate < 0) {
+      showToast('Item, Qty aur Rate sahi chunein');
+      return;
+    }
+
+    cart.push({ id: item.id, name: item.name, qty, rate, total: qty * rate });
+    document.getElementById('billQty').value = 1;
+    renderCart();
+  }
+
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function renderCart() {
+    const tbody = document.getElementById('cartBody');
+    let total = 0;
+    tbody.innerHTML = cart.map((c, idx) => {
+      total += c.total;
+      return `<tr>
+        <td>${escapeHtml(c.name)}</td>
+        <td class="text-right">${c.qty}</td>
+        <td class="text-right">₹${c.rate}</td>
+        <td class="text-right">₹${c.total}</td>
+        <td class="text-right"><button class="btn btn-danger btn-sm" onclick="removeCartItem(${idx})">×</button></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('cartTotal').textContent = total;
+    updateDuePreview();
+  }
+
+  function updateDuePreview() {
+    const total = cart.reduce((s, c) => s + c.total, 0);
+    const paidInput = document.getElementById('billPaid').value;
+    const paid = paidInput === '' ? total : Number(paidInput);
+    const due = Math.max(0, total - paid);
+    document.getElementById('billDuePreview').textContent = due;
+  }
+
+  function saveBill() {
+    if (!cart.length) {
+      showToast('Pehle bill mein kam se kam 1 item jodein');
+      return;
+    }
+    const party = document.getElementById('billParty').value.trim() || 'Cash Customer';
+    const phone = document.getElementById('billPhone').value.trim();
+    const date = document.getElementById('billDate').value || todayStr();
+    const mode = document.getElementById('billMode').value;
+    const total = cart.reduce((s, c) => s + c.total, 0);
+    const paidInput = document.getElementById('billPaid').value;
+    const paid = paidInput === '' ? (mode === 'Udhar' ? 0 : total) : Number(paidInput);
+    const due = Math.max(0, total - paid);
+
+    cart.forEach(c => {
+      const s = data.stock.find(i => i.id == c.id);
+      if (s) s.qty = Math.max(0, s.qty - c.qty);
+    });
+
+    const billNo = data.bills.length ? Math.max(...data.bills.map(b => b.billNo)) + 1 : 101;
+    const bill = {
+      id: Date.now(),
+      billNo,
+      date,
+      party,
+      phone,
+      mode,
+      items: JSON.parse(JSON.stringify(cart)),
+      total,
+      paid,
+      due
+    };
+    data.bills.unshift(bill);
+
+    if (due > 0) {
+      data.khata.unshift({
+        id: Date.now() + 1,
+        party,
+        phone,
+        type: 'udhar',
+        amount: due,
+        note: `Bill #${billNo} baki`,
+        date
+      });
+    }
+
+    cart = [];
+    document.getElementById('billParty').value = '';
+    document.getElementById('billPhone').value = '';
+    document.getElementById('billPaid').value = '';
+    renderCart();
+    persist();
+    showToast(`Bill #${billNo} save ho gaya!`);
+  }
+
+  function renderBills() {
+    const el = document.getElementById('billsList');
+    el.innerHTML = data.bills.length ? data.bills.slice(0, 30).map(b => `
+      <div class="list-item" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong>Bill #${b.billNo} — ${escapeHtml(b.party)}</strong><br/>
+            <small style="color:var(--muted);">${b.date} | Total: ₹${b.total} | Mila: ₹${b.paid} ${b.due > 0 ? `<span class="badge badge-due">Baki ₹${b.due}</span>` : '<span class="badge badge-ok">Paid</span>'}</small>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:6px;">
+          <button class="btn btn-success btn-sm" onclick="shareWhatsApp(${b.id})">WhatsApp</button>
+          <button class="btn btn-outline btn-sm" onclick="printBill(${b.id})">Print (A5)</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteBill(${b.id})">Delete</button>
+        </div>
+      </div>
+    `).join('') : '<p style="color:var(--muted); font-size:13px;">Abhi koi bill nahi bana hai.</p>';
+  }
+
+  function deleteBill(id) {
+    if (!confirm('Yeh bill delete karna hai?')) return;
+    data.bills = data.bills.filter(b => b.id != id);
+    persist();
+    showToast('Bill delete ho gaya');
+  }
+
+  function shareWhatsApp(id) {
+    const b = data.bills.find(x => x.id == id);
+    if (!b) return;
+    let text = `*TAMMANNA TRADERS*\nWholesale: Savarni & Mop\n`;
+    text += `Bill No: #${b.billNo} | Date: ${b.date}\n`;
+    text += `Party: ${b.party}\n------------------------\n`;
+    b.items.forEach(i => {
+      text += `${i.name}\n${i.qty} x ₹${i.rate} = ₹${i.total}\n`;
+    });
+    text += `------------------------\n`;
+    text += `*Total: ₹${b.total}*\nJama: ₹${b.paid}\n*Baki: ₹${b.due}*\nDhanyawad!`;
+    const phone = b.phone ? b.phone.replace(/\D/g, '') : '';
+    const waPhone = phone.length === 10 ? '91' + phone : phone;
+    const url = waPhone
+      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+  }
+
+  function printBill(id) {
+    const b = data.bills.find(x => x.id == id);
+    if (!b) return;
+
+    const rows = b.items.map((i, idx) => `
+      <tr>
+        <td style="width:8%; text-align:center;">${idx + 1}</td>
+        <td>${escapeHtml(i.name)}</td>
+        <td style="width:12%; text-align:right;">${i.qty}</td>
+        <td style="width:16%; text-align:right;">₹${i.rate}</td>
+        <td style="width:18%; text-align:right;">₹${i.total}</td>
+      </tr>
+    `).join('');
+
+    const html = `
+      <div class="inv-box">
+        <div>
+          <div class="inv-header">
+            <h1>TAMMANNA TRADERS</h1>
+            <div>Wholesale: Savarni & Mop</div>
+          </div>
+
+          <div class="inv-meta">
+            <div>
+              <strong>Party:</strong> ${escapeHtml(b.party)}<br/>
+              ${b.phone ? `<strong>Mobile:</strong> ${escapeHtml(b.phone)}` : ''}
+            </div>
+            <div style="text-align:right;">
+              <strong>Bill No:</strong> #${b.billNo}<br/>
+              <strong>Date:</strong> ${b.date}<br/>
+              <strong>Mode:</strong> ${escapeHtml(b.mode || 'Cash')}
+            </div>
+          </div>
+
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th style="text-align:center;">No.</th>
+                <th>Item Ka Naam</th>
+                <th style="text-align:right;">Qty</th>
+                <th style="text-align:right;">Rate</th>
+                <th style="text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows}
+            </tbody>
+          </table>
+
+          <div class="inv-totals">
+            <div><span><strong>Total Amount:</strong></span><strong>₹${b.total}</strong></div>
+            <div><span>Jama (Received):</span><span>₹${b.paid}</span></div>
+            <div style="border-top:1px solid #000; margin-top:4px; padding-top:4px;">
+              <span><strong>Baki (Udhar):</strong></span><strong>₹${b.due}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="inv-footer">
+          <div>Dhanyawad!</div>
+          <div style="text-align:center;">
+            _________________________<br/>
+            For, Tammanna Traders
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('printArea').innerHTML = html;
+    window.print();
+  }
+
+  // UDHAR / KHATA
+  function saveKhataEntry() {
+    const party = document.getElementById('khataParty').value.trim();
+    const phone = document.getElementById('khataPhone').value.trim();
+    const amount = Number(document.getElementById('khataAmount').value);
+    const type = document.getElementById('khataType').value;
+    const note = document.getElementById('khataNote').value.trim();
+
+    if (!party || amount <= 0) {
+      showToast('Party naam aur amount sahi daalein');
+      return;
+    }
+
+    data.khata.unshift({
+      id: Date.now(),
+      party,
+      phone,
+      type,
+      amount,
+      note: note || (type === 'jama' ? 'Payment mila' : 'Udhar entry'),
+      date: todayStr()
+    });
+    document.getElementById('khataParty').value = '';
+    document.getElementById('khataPhone').value = '';
+    document.getElementById('khataAmount').value = '';
+    document.getElementById('khataNote').value = '';
+    persist();
+    showToast('Khata entry save ho gayi');
+  }
+
+  function renderUdhar() {
+    const map = {};
+    data.khata.forEach(k => {
+      const key = k.party.toLowerCase();
+      if (!map[key]) map[key] = { party: k.party, phone: k.phone || '', balance: 0, entries: [] };
+      if (k.phone && !map[key].phone) map[key].phone = k.phone;
+      map[key].balance += (k.type === 'udhar' ? k.amount : -k.amount);
+      map[key].entries.push(k);
+    });
+
+    const parties = Object.values(map);
+    const datalist = document.getElementById('partyList');
+    datalist.innerHTML = parties.map(p => `<option value="${escapeHtml(p.party)}">`).join('');
+
+    const list = document.getElementById('udharList');
+    list.innerHTML = parties.length ? parties.map(p => `
+      <div class="list-item" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong>${escapeHtml(p.party)}</strong> ${p.phone ? `<small style="color:var(--muted);">(${escapeHtml(p.phone)})</small>` : ''}
+          </div>
+          <strong style="color:${p.balance > 0 ? 'var(--danger)' : 'var(--success)'};">
+            ${p.balance > 0 ? 'Baki ₹' + p.balance : (p.balance < 0 ? 'Advance ₹' + Math.abs(p.balance) : 'Clear ₹0')}
+          </strong>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+          ${p.entries.slice(0, 3).map(e => `
+            <div style="display:flex; justify-content:space-between; padding:2px 0;">
+              <span>${e.date} — ${escapeHtml(e.note)}</span>
+              <span style="color:${e.type === 'udhar' ? 'var(--danger)' : 'var(--success)'};">
+                ${e.type === 'udhar' ? '+' : '-'}₹${e.amount}
+                <a href="javascript:void(0)" onclick="deleteKhata(${e.id})" style="color:var(--danger); margin-left:6px; text-decoration:none;">×</a>
+              </span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('') : '<p style="color:var(--muted); font-size:13px;">Koi udhar entry nahi hai.</p>';
+
+    const totalUdhar = parties.reduce((s, p) => s + (p.balance > 0 ? p.balance : 0), 0);
+    document.getElementById('sumUdhar').textContent = '₹' + totalUdhar;
+  }
+
+  function deleteKhata(id) {
+    if (!confirm('Yeh khata entry delete karni hai?')) return;
+    data.khata = data.khata.filter(k => k.id != id);
+    persist();
+    showToast('Entry delete ho gayi');
+  }
+
+  // BACKUP & RESTORE
+  function downloadBackup() {
+    data.lastBackup = new Date().toLocaleString('en-IN');
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Tammanna_Traders_Backup_${todayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    document.getElementById('lastBackupText').textContent = data.lastBackup;
+    showToast('Backup file download ho gayi!');
+  }
+
+  function restoreBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!Array.isArray(parsed.stock) || !Array.isArray(parsed.bills) || !Array.isArray(parsed.khata)) {
+          showToast('Galat backup file hai!');
+          return;
+        }
+        if (confirm('Kya purana data replace karke backup wala data load karna hai?')) {
+          data = parsed;
+          persist();
+          showToast('Data successfully restore ho gaya!');
+        }
+      } catch (err) {
+        showToast('File read nahi ho payi');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  function clearAllData() {
+    if (!confirm('Sach mein pura data delete karna hai? Pehle Backup le liya hai na?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    data = JSON.parse(JSON.stringify(defaultData));
+    persist();
+    showToast('Data reset ho gaya');
+  }
+
+  function renderSummary() {
+    const today = todayStr();
+    const todaySale = data.bills.filter(b => b.date === today).reduce((s, b) => s + b.total, 0);
+    document.getElementById('sumToday').textContent = '₹' + todaySale;
+    document.getElementById('sumItems').textContent = data.stock.length;
+    document.getElementById('lastBackupText').textContent = data.lastBackup || 'Abhi tak nahi';
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[m]));
+  }
+
+  function renderAll() {
+    renderStock();
+    renderBills();
+    renderUdhar();
+    renderSummary();
+  }
+
+  document.getElementById('billDate').value = todayStr();
+  renderAll();
+</script>
+</body>
+</html>
